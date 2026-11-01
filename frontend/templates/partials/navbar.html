@@ -1,0 +1,25 @@
+{% load static %}
+<nav class="navbar">
+    <div class="container nav-container">
+        <a href="{% url 'home' %}" class="logo">
+            <i class="fa-solid fa-laptop-code"></i>
+            <span>Laptop Chai?</span>
+            <span class="logo-badge">Enterprise</span>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'home' %}" class="{% if is_home %}active{% endif %}">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommender
+            </a>
+            <a href="{% url 'products' %}" class="{% if is_catalog %}active{% endif %}">
+                <i class="fa-solid fa-list-check"></i> Catalog
+            </a>
+            <a href="{% url 'comparison' %}" class="{% if is_comparison %}active{% endif %}">
+                <i class="fa-solid fa-chart-simple"></i> FAISS Benchmark
+            </a>
+            <a href="{% url 'api_health' %}" target="_blank" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-left: 0.5rem;">
+                <i class="fa-solid fa-code"></i> API
+            </a>
+        </div>
+    </div>
+</nav>
+

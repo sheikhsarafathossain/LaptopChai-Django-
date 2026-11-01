@@ -1,0 +1,200 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}FAISS Index Comparison & Benchmarking | Laptop Chai?{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 2rem;">
+    <div class="badge badge-purple" style="margin-bottom: 1rem;">
+        <i class="fa-solid fa-microchip"></i> Vector Search Algorithm Evaluation
+    </div>
+    <h1 class="hero-title">
+        FAISS Index <span class="hero-gradient">Performance Benchmark</span>
+    </h1>
+    <p class="hero-subtitle">
+        Evaluate latency, Recall@5, and Precision@5 across exhaustive KNN Ground Truth, Inverted File (IVF), Product Quantization (PQ), IVF+PQ, and Hierarchical Navigable Small World (HNSW).
+    </p>
+
+    <!-- Query Box for Benchmarking -->
+    <div class="search-container">
+        <form method="POST" action="{% url 'comparison' %}">
+            {% csrf_token %}
+            <div class="search-box">
+                <i class="fa-solid fa-bolt search-icon"></i>
+                <input 
+                    type="text" 
+                    name="query" 
+                    class="search-input" 
+                    placeholder="Enter query to benchmark (e.g. gaming laptop with RTX 4070 and Core i9)..." 
+                    value="{{ query|default:'' }}" 
+                    required
+                >
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-play"></i> Run Benchmark
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Preset Test Queries -->
+    <div class="sample-queries">
+        <span class="query-label">Benchmark Presets:</span>
+        {% for preset in preset_queries %}
+            <button type="button" class="query-pill" data-query="{{ preset }}">
+                {{ preset }}
+            </button>
+        {% endfor %}
+    </div>
+</section>
+
+{% if query and stats %}
+    <!-- Benchmark Overview Cards -->
+    <h2 style="margin-bottom: 1.25rem;">Multi-Index Performance Overview</h2>
+
+    <div class="benchmark-grid">
+        {% for s in stats %}
+        <div class="benchmark-card {% if fastest and s.name == fastest.name %}best-latency{% elif s.recall_5 == 1.0 and s.name != 'KNN (Ground Truth)' %}best-recall{% endif %}">
+            {% if fastest and s.name == fastest.name %}
+                <span class="badge badge-green" style="position: absolute; top: 12px; right: 12px;">
+                    <i class="fa-solid fa-gauge-high"></i> Fastest
+                </span>
+            {% elif s.recall_5 == 1.0 %}
+                <span class="badge" style="position: absolute; top: 12px; right: 12px;">
+                    <i class="fa-solid fa-bullseye"></i> 100% Recall
+                </span>
+            {% endif %}
+
+            <div class="benchmark-name">{{ s.name }}</div>
+
+            <div class="benchmark-metric">
+                <span class="metric-val" style="color: var(--primary-color);">{{ s.latency_ms }} <span style="font-size: 1rem; font-weight: 500;">ms</span></span>
+                <span class="metric-label">Avg Search Latency</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-around; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--glass-border);">
+                <div>
+                    <div style="font-size: 1.15rem; font-weight: 700; color: #34d399;">
+                        {{ s.recall_5|floatformat:2 }}
+                    </div>
+                    <div class="metric-label">Recall@5</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.15rem; font-weight: 700; color: #a78bfa;">
+                        {{ s.precision_5|floatformat:2 }}
+                    </div>
+                    <div class="metric-label">Precision@5</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Benchmark Comparison Table -->
+    <h2 style="margin-bottom: 1.25rem;">Quantitative Comparison Matrix</h2>
+    <div class="benchmark-table-container">
+        <table class="benchmark-table">
+            <thead>
+                <tr>
+                    <th>Index Algorithm</th>
+                    <th>Type</th>
+                    <th>Recall@5</th>
+                    <th>Precision@5</th>
+                    <th>Latency (ms)</th>
+                    <th>Speedup vs KNN</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stats %}
+                <tr>
+                    <td><strong>{{ s.name }}</strong></td>
+                    <td>
+                        {% if s.name == 'KNN (Ground Truth)' %}
+                            <span class="badge">Exhaustive Flat L2</span>
+                        {% elif s.name == 'IVF' %}
+                            <span class="badge badge-purple">Inverted File (nlist=32)</span>
+                        {% elif s.name == 'PQ' %}
+                            <span class="badge badge-purple">Product Quantization (m=16)</span>
+                        {% elif s.name == 'IVF+PQ' %}
+                            <span class="badge badge-purple">Hybrid Inverted PQ</span>
+                        {% elif s.name == 'HNSW' %}
+                            <span class="badge badge-green">Navigable Small World (M=32)</span>
+                        {% endif %}
+                    </td>
+                    <td><strong style="color: #34d399;">{{ s.recall_5|floatformat:3 }}</strong></td>
+                    <td><strong style="color: #a78bfa;">{{ s.precision_5|floatformat:3 }}</strong></td>
+                    <td><strong>{{ s.latency_ms }} ms</strong></td>
+                    <td>
+                        {% if stats.0.latency_ms and s.latency_ms %}
+                            {% widthratio stats.0.latency_ms s.latency_ms 100 as ratio %}
+                            {{ ratio|floatformat:1 }}%
+                        {% else %}
+                            1.0x
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Retrieved Products by Algorithm -->
+    <h2 style="margin-bottom: 1.5rem;">Retrieved Laptops per Algorithm</h2>
+    
+    {% for s in stats %}
+    <div style="margin-bottom: 3rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <h3 style="color: var(--primary-color);">{{ s.name }}</h3>
+            <span class="badge">Latency: {{ s.latency_ms }}ms</span>
+            <span class="badge badge-green">Recall: {{ s.recall_5 }}</span>
+        </div>
+
+        <div class="product-grid">
+            {% for product in s.products %}
+                {% include "partials/product_card.html" with product=product %}
+            {% empty %}
+                <div style="padding: 1rem; color: var(--text-muted);">No products retrieved by this index.</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+{% else %}
+
+    <!-- Benchmark Guide & Theory Overview -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem;">
+        <div class="card" style="padding: 1.75rem;">
+            <h3 style="color: var(--primary-color); margin-bottom: 0.75rem;">KNN (Flat L2)</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">
+                <strong>Ground Truth:</strong> Computes exact Euclidean distances against all $N$ database vectors. Guarantees 100% recall with $O(N \cdot d)$ computational complexity.
+            </p>
+            <span class="badge">Baseline Standard</span>
+        </div>
+
+        <div class="card" style="padding: 1.75rem;">
+            <h3 style="color: #a78bfa; margin-bottom: 0.75rem;">IVF (Inverted File)</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">
+                <strong>Voronoi Partitioning:</strong> Partitions embedding space into <code>nlist=32</code> clusters. Only queries the <code>nprobe=8</code> nearest centroids to drastically reduce comparison volume.
+            </p>
+            <span class="badge badge-purple">Clustered Partitioning</span>
+        </div>
+
+        <div class="card" style="padding: 1.75rem;">
+            <h3 style="color: #a78bfa; margin-bottom: 0.75rem;">PQ (Product Quantization)</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">
+                <strong>Vector Compression:</strong> Decomposes each 384-d vector into $m=16$ subvectors, each quantized into 8-bit codebook indices for ultra-compact in-memory storage.
+            </p>
+            <span class="badge badge-purple">Memory Optimized</span>
+        </div>
+
+        <div class="card" style="padding: 1.75rem;">
+            <h3 style="color: #34d399; margin-bottom: 0.75rem;">HNSW (Small World Graph)</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">
+                <strong>Graph Exploration:</strong> Multi-layer graph topology with logarithmic search complexity $O(\log N)$. Delivers exceptional recall and lightning-fast search times.
+            </p>
+            <span class="badge badge-green">Production Recommended</span>
+        </div>
+    </div>
+
+{% endif %}
+{% endblock %}
+

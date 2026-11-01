@@ -1,0 +1,188 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}Laptop Chai? | AI-Powered Enterprise Laptop Recommender{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="badge badge-purple" style="margin-bottom: 1.25rem;">
+        <i class="fa-solid fa-sparkles"></i> Next-Gen Hybrid Retrieval & RAG
+    </div>
+    <h1 class="hero-title">
+        Find Your <span class="hero-gradient">Perfect Laptop</span>
+    </h1>
+    <p class="hero-subtitle">
+        Search naturally in plain English. Our engine extracts hard hardware constraints and ranks candidates with FAISS vector similarity and Groq LLM synthesis.
+    </p>
+
+    <!-- Natural Language Search Bar -->
+    <div class="search-container">
+        <form method="POST" action="{% url 'home' %}" class="search-box-form">
+            {% csrf_token %}
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input 
+                    type="text" 
+                    name="query" 
+                    class="search-input" 
+                    placeholder="e.g., Lightweight ultrabook with 16GB RAM for programming under 1200 euros..." 
+                    value="{{ query|default:'' }}" 
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Recommend
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Interactive Sample Query Pills -->
+    <div class="sample-queries">
+        <span class="query-label">Try asking:</span>
+        {% for sample in sample_queries %}
+            <button type="button" class="query-pill" data-query="{{ sample }}">
+                {{ sample }}
+            </button>
+        {% endfor %}
+    </div>
+</section>
+
+{% if query %}
+    <!-- Parsed Filters Summary Bar -->
+    {% if parsed_filters %}
+    <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 0.85rem 1.25rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
+        <span style="font-size: 0.825rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+            <i class="fa-solid fa-filter"></i> Extracted Filters:
+        </span>
+        {% if parsed_filters.brand %}
+            <span class="badge"><i class="fa-solid fa-tag"></i> Brand: {{ parsed_filters.brand }}</span>
+        {% endif %}
+        {% if parsed_filters.category %}
+            <span class="badge"><i class="fa-solid fa-laptop"></i> Type: {{ parsed_filters.category }}</span>
+        {% endif %}
+        {% if parsed_filters.ram_gb %}
+            <span class="badge badge-purple"><i class="fa-solid fa-memory"></i> RAM: &ge;{{ parsed_filters.ram_gb|floatformat:0 }}GB</span>
+        {% endif %}
+        {% if parsed_filters.storage_gb %}
+            <span class="badge badge-purple"><i class="fa-solid fa-hard-drive"></i> Storage: &ge;{{ parsed_filters.storage_gb|floatformat:0 }}GB</span>
+        {% endif %}
+        {% if parsed_filters.max_price %}
+            <span class="badge badge-green"><i class="fa-solid fa-euro-sign"></i> Max: €{{ parsed_filters.max_price|floatformat:0 }}</span>
+        {% endif %}
+        {% if parsed_filters.min_price %}
+            <span class="badge badge-green"><i class="fa-solid fa-euro-sign"></i> Min: €{{ parsed_filters.min_price|floatformat:0 }}</span>
+        {% endif %}
+        {% if parsed_filters.gpu %}
+            <span class="badge"><i class="fa-solid fa-gamepad"></i> GPU: {{ parsed_filters.gpu }}</span>
+        {% endif %}
+        {% if parsed_filters.cpu %}
+            <span class="badge"><i class="fa-solid fa-microchip"></i> CPU: {{ parsed_filters.cpu }}</span>
+        {% endif %}
+        {% if parsed_filters.sort %}
+            <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3);">
+                <i class="fa-solid fa-arrow-down-wide-short"></i> Sort: {{ parsed_filters.sort }}
+            </span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- AI Recommendation Explanation Box -->
+    {% if recommendation %}
+    <div class="ai-recommendation-box">
+        <div class="ai-header">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <h2>Hardware Expert Recommendation</h2>
+        </div>
+        <div class="ai-content">
+            {{ recommendation|safe }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Retrieved Devices Section Header -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+        <div>
+            <h2>Top Ranked Matches</h2>
+            <p style="font-size: 0.95rem; margin-top: 0.25rem;">
+                Ranked using FAISS cosine similarity over metadata-validated candidate laptops.
+            </p>
+        </div>
+        <a href="{% url 'comparison' %}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1rem;">
+            <i class="fa-solid fa-chart-simple"></i> Compare in FAISS Suite
+        </a>
+    </div>
+
+    <!-- Product Cards Grid -->
+    {% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+            {% include "partials/product_card.html" with product=product %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--glass-border);">
+        <i class="fa-solid fa-circle-exclamation" style="font-size: 3rem; color: var(--warning-color); margin-bottom: 1rem;"></i>
+        <h3>No Exact Matches Found</h3>
+        <p style="margin-top: 0.5rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+            The requested combination of constraints was too restrictive. Try adjusting minimum RAM, brand, or price constraints.
+        </p>
+    </div>
+    {% endif %}
+
+{% else %}
+
+    <!-- Initial Landing Featured Overview -->
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.75rem; margin-top: 2rem;">
+        <div>
+            <h2>Featured Laptops from Index</h2>
+            <p style="font-size: 0.95rem; margin-top: 0.25rem;">
+                Exploring from {{ total_products|default:"thousands of" }} verified device specifications across {{ brands|length }} global brands.
+            </p>
+        </div>
+        <a href="{% url 'products' %}" class="btn btn-secondary">
+            View All {{ total_products }} Laptops <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="product-grid">
+        {% for product in products %}
+            {% include "partials/product_card.html" with product=product %}
+        {% endfor %}
+    </div>
+
+    <!-- Architecture Pillars -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 4rem;">
+        <div class="card" style="padding: 1.75rem;">
+            <div style="font-size: 2rem; color: var(--primary-color); margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-filter-circle-dollar"></i>
+            </div>
+            <h3 style="margin-bottom: 0.5rem;">1. Deterministic Extraction</h3>
+            <p style="font-size: 0.9rem;">
+                Zero-hallucination regex engine extracts RAM, Storage, CPU, GPU, and budget ceilings directly from natural language queries.
+            </p>
+        </div>
+        <div class="card" style="padding: 1.75rem;">
+            <div style="font-size: 2rem; color: var(--accent-color); margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <h3 style="margin-bottom: 0.5rem;">2. FAISS ANN Search</h3>
+            <p style="font-size: 0.9rem;">
+                Sub-millisecond semantic search over 384-dimensional dense sentence embeddings using optimized IndexFlatL2, IVF, and HNSW indices.
+            </p>
+        </div>
+        <div class="card" style="padding: 1.75rem;">
+            <div style="font-size: 2rem; color: #34d399; margin-bottom: 0.75rem;">
+                <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <h3 style="margin-bottom: 0.5rem;">3. Grounded RAG Synthesis</h3>
+            <p style="font-size: 0.9rem;">
+                Groq LLM synthesizes technical justifications strictly constrained to verified retrieved candidates, eliminating fabrication.
+            </p>
+        </div>
+    </div>
+
+{% endif %}
+{% endblock %}
+
