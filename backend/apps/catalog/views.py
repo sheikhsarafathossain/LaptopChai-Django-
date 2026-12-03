@@ -86,6 +86,7 @@ class CatalogView(View):
         paginator = Paginator(filtered, self.ITEMS_PER_PAGE)
         page_number = request.GET.get("page", 1)
         page_obj = paginator.get_page(page_number)
+        page_range = paginator.get_elided_page_range(page_obj.number, on_each_side=1, on_ends=1)
 
         # Preserve query params for pagination links
         query_dict = request.GET.copy()
@@ -96,6 +97,7 @@ class CatalogView(View):
         context = {
             "products": page_obj.object_list,
             "page_obj": page_obj,
+            "page_range": page_range,
             "paginator": paginator,
             "total_count": len(filtered),
             "brands": vs.brands,

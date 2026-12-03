@@ -11,10 +11,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("apps.recommender.urls")),
     path("products/", include("apps.catalog.urls")),
-    path("comparison/", include("apps.benchmark.urls")),
     path("api/v1/", include("apps.api.urls")),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.STATIC_URL, document_root=settings.FRONTEND_DIR / "static")
-

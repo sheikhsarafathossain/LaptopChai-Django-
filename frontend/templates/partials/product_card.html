@@ -1,61 +1,39 @@
-<div class="card">
-    <div class="card-top">
-        <div class="card-header-meta">
-            <span class="card-brand">{{ product.company }}</span>
-            <div style="display: flex; gap: 0.4rem; align-items: center;">
-                <span class="badge">{{ product.type_name }}</span>
-                {% if product.similarity_score %}
-                    <span class="similarity-badge" title="Vector Cosine Similarity">
-                        <i class="fa-solid fa-bullseye"></i> {{ product.similarity_score|floatformat:3 }}
-                    </span>
-                {% endif %}
-            </div>
-        </div>
-        <h3 class="card-title">{{ product.product }}</h3>
+<article
+    class="product-card"
+    data-company="{{ product.company }}"
+    data-product-name="{{ product.product }}"
+    data-type="{{ product.type_name }}"
+    data-cpu="{{ product.cpu }}"
+    data-ram="{{ product.ram }}"
+    data-memory="{{ product.memory }}"
+    data-gpu="{{ product.gpu }}"
+    data-inches="{{ product.inches }}"
+    data-screen="{{ product.screen_resolution }}"
+    data-opsys="{{ product.opsys }}"
+    data-weight="{{ product.weight }}"
+    data-price="{{ product.price_euros }}"
+>
+    <div class="card-top-meta">
+        <span class="card-brand">{{ product.company }}</span>
+        <span class="card-cat-pill">{{ product.type_name }}</span>
     </div>
 
-    <div class="specs-list">
-        <div class="spec-item" title="Processor">
-            <i class="fa-solid fa-microchip"></i>
-            <div><strong>CPU:</strong> {{ product.cpu }}</div>
-        </div>
-        <div class="spec-item" title="RAM">
-            <i class="fa-solid fa-memory"></i>
-            <div><strong>RAM:</strong> {{ product.ram }}</div>
-        </div>
-        <div class="spec-item" title="Storage Drive">
-            <i class="fa-solid fa-hard-drive"></i>
-            <div><strong>Storage:</strong> {{ product.memory }}</div>
-        </div>
-        <div class="spec-item" title="Display Specifications">
-            <i class="fa-solid fa-display"></i>
-            <div><strong>Display:</strong> {{ product.inches }}" {{ product.screen_resolution }}</div>
-        </div>
-        <div class="spec-item" title="Graphics Unit">
-            <i class="fa-solid fa-gamepad"></i>
-            <div><strong>GPU:</strong> {{ product.gpu }}</div>
-        </div>
-        {% if product.opsys %}
-        <div class="spec-item" title="Operating System">
-            <i class="fa-solid fa-desktop"></i>
-            <div><strong>OS:</strong> {{ product.opsys }}</div>
-        </div>
-        {% endif %}
-        {% if product.weight %}
-        <div class="spec-item" title="Chassis Weight">
-            <i class="fa-solid fa-weight-hanging"></i>
-            <div><strong>Weight:</strong> {{ product.weight }}</div>
-        </div>
-        {% endif %}
-    </div>
+    <h3 class="card-title" title="{{ product.company }} {{ product.product }}">{{ product.product }}</h3>
 
-    <div class="card-bottom">
-        <div class="card-price">
-            <span>€</span>{{ product.price_euros }}
-        </div>
-        <a href="{% url 'products' %}?brand={{ product.company|urlencode }}" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.825rem;">
-            Explore Brand
-        </a>
-    </div>
-</div>
+    <ul class="card-spec-bullets">
+        <li title="{{ product.cpu }}">{{ product.cpu }}</li>
+        <li>{{ product.ram }} RAM &middot; {{ product.memory }}</li>
+        <li title="{{ product.inches }}&quot; {{ product.screen_resolution }}">{{ product.inches }}" {{ product.screen_resolution }}</li>
+        <li title="{{ product.gpu }}">{{ product.gpu }}</li>
+    </ul>
 
+    <div class="card-footer-row">
+        <div class="card-price-row">
+            <span class="card-price">€{{ product.price_euros|floatformat:0 }}</span>
+            <span class="card-stock-tag"><i class="fa-solid fa-circle-check"></i> Available</span>
+        </div>
+        <button type="button" class="btn btn-blue btn-sm quick-view-btn" style="width: 100%;">
+            View Specs
+        </button>
+    </div>
+</article>

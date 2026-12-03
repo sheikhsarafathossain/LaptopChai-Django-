@@ -1,25 +1,63 @@
 {% load static %}
-<nav class="navbar">
-    <div class="container nav-container">
-        <a href="{% url 'home' %}" class="logo">
-            <i class="fa-solid fa-laptop-code"></i>
-            <span>Laptop Chai?</span>
-            <span class="logo-badge">Enterprise</span>
-        </a>
-        <div class="nav-links">
-            <a href="{% url 'home' %}" class="{% if is_home %}active{% endif %}">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommender
+<header class="site-header">
+    <!-- Tier 1: Main Midnight Header -->
+    <div class="header-main">
+        <div class="container header-main-inner">
+            <a href="{% url 'home' %}" class="brand-logo">
+                <span class="brand-icon-box"><i class="fa-solid fa-laptop"></i></span>
+                <span>LaptopChai</span>
             </a>
-            <a href="{% url 'products' %}" class="{% if is_catalog %}active{% endif %}">
-                <i class="fa-solid fa-list-check"></i> Catalog
-            </a>
-            <a href="{% url 'comparison' %}" class="{% if is_comparison %}active{% endif %}">
-                <i class="fa-solid fa-chart-simple"></i> FAISS Benchmark
-            </a>
-            <a href="{% url 'api_health' %}" target="_blank" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-left: 0.5rem;">
-                <i class="fa-solid fa-code"></i> API
-            </a>
+
+            <form action="{% url 'products' %}" method="GET" class="header-search-form" role="search">
+                <input type="text" name="q" placeholder="Search laptop brand, model, CPU, or GPU..." value="{{ search_query|default:'' }}" aria-label="Search catalog">
+                <button type="submit" aria-label="Search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+
+            <div class="header-actions">
+                <a href="{% url 'products' %}?max_price=500" class="header-action-link">
+                    <i class="fa-solid fa-tags"></i>
+                    <div>
+                        <strong>Budget Deals</strong>
+                        <span>Under €500</span>
+                    </div>
+                </a>
+                <a href="{% url 'products' %}" class="header-action-link">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <div>
+                        <strong>All Laptops</strong>
+                        <span>Browse Store</span>
+                    </div>
+                </a>
+                <a href="{% url 'home' %}" class="header-cta-pill">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Laptop Finder
+                </a>
+            </div>
+
+            <button type="button" id="mobileNavToggle" class="mobile-nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
         </div>
     </div>
-</nav>
 
+    <!-- Tier 2: Category Navigation Strip -->
+    <nav id="primaryNavLinks" class="category-nav-bar" aria-label="Product Categories">
+        <div class="container">
+            <div class="category-nav-list">
+                <a href="{% url 'home' %}" class="{% if is_home %}active{% endif %}">Home</a>
+                <a href="{% url 'products' %}" class="{% if is_catalog and not selected_category and not selected_brand %}active{% endif %}">All Laptops</a>
+                <a href="{% url 'products' %}?category=Gaming" class="{% if selected_category == 'Gaming' %}active{% endif %}">Gaming Laptops</a>
+                <a href="{% url 'products' %}?category=Ultrabook" class="{% if selected_category == 'Ultrabook' %}active{% endif %}">Ultrabooks</a>
+                <a href="{% url 'products' %}?category=Notebook" class="{% if selected_category == 'Notebook' %}active{% endif %}">Student &amp; Office</a>
+                <a href="{% url 'products' %}?category=2+in+1+Convertible" class="{% if selected_category == '2 in 1 Convertible' %}active{% endif %}">2-in-1 Touch</a>
+                <a href="{% url 'products' %}?category=Workstation" class="{% if selected_category == 'Workstation' %}active{% endif %}">Workstations</a>
+                <a href="{% url 'products' %}?brand=Apple" class="{% if selected_brand == 'Apple' %}active{% endif %}">Apple MacBook</a>
+                <a href="{% url 'products' %}?brand=Asus" class="{% if selected_brand == 'Asus' %}active{% endif %}">Asus</a>
+                <a href="{% url 'products' %}?brand=Lenovo" class="{% if selected_brand == 'Lenovo' %}active{% endif %}">Lenovo</a>
+                <a href="{% url 'products' %}?brand=HP" class="{% if selected_brand == 'HP' %}active{% endif %}">HP</a>
+                <a href="{% url 'products' %}?brand=Dell" class="{% if selected_brand == 'Dell' %}active{% endif %}">Dell</a>
+            </div>
+        </div>
+    </nav>
+</header>

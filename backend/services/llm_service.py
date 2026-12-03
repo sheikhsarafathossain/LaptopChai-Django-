@@ -106,7 +106,7 @@ def _generate_rule_based_recommendation(
     query: str,
     top_products: List[Dict[str, Any]]
 ) -> str:
-    """Generate high-quality grounded recommendation without requiring external LLM API."""
+    """Generate clean, shopper-friendly recommendation summary."""
     top_p = top_products[0]
     company = top_p.get("company", "")
     product = top_p.get("product", "")
@@ -117,25 +117,15 @@ def _generate_rule_based_recommendation(
     gpu = top_p.get("gpu", "Graphics")
     display = f"{top_p.get('inches', '')}\" {top_p.get('screen_resolution', '')}"
     price = top_p.get("price_euros", 0)
-    sim = round(top_p.get("similarity_score", 0.95) * 100, 1)
 
     html = f"""
-    <div class="recommendation-badge">⭐ Recommended Choice ({sim}% Match)</div>
-    <h3 style="margin-top: 0.5rem; margin-bottom: 0.75rem; color: var(--primary-color);">
-        {company} {product}
-    </h3>
-    <p>
-        For your search <em>"{query}"</em>, the <strong>{company} {product}</strong> is the top-ranked match.
-        Configured as a <strong>{type_name}</strong>, it offers an optimal balance of processing power, display fidelity, and price efficiency:
-    </p>
-    <ul style="margin: 0.75rem 0 1rem 1.5rem; line-height: 1.8;">
-        <li><strong>Compute & Multitasking:</strong> Powered by <code>{cpu}</code> coupled with <code>{ram}</code>, delivering responsive performance for demanding workflows.</li>
-        <li><strong>Visuals & Display:</strong> Features a {display} display driven by <code>{gpu}</code>.</li>
-        <li><strong>Storage & Responsiveness:</strong> Equipped with <code>{storage}</code> for fast boot times and ample capacity.</li>
-        <li><strong>Value Proposition:</strong> Priced at <strong>€{price}</strong>, offering superior specification-to-cost ratio among retrieved options.</li>
-    </ul>
-    <p style="font-size: 0.9rem; color: var(--text-light); margin-top: 0.5rem;">
-        <em>Verified through two-stage hybrid retrieval (Metadata constraints + FAISS vector similarity ranking).</em>
+    <div class="rec-top-row">
+        <span class="rec-pick-tag">Best Match for Your Search</span>
+        <span class="rec-price-tag">€{price}</span>
+    </div>
+    <h3 class="rec-model-title">{company} {product}</h3>
+    <p class="rec-lead">
+        This {type_name.lower()} stands out for <em>"{query}"</em> — combining {cpu}, {ram} memory, and {storage} storage with {gpu} graphics on a {display} display.
     </p>
     """
     return html

@@ -1,92 +1,128 @@
 /**
- * LaptopChai Corporate UI Interactivity
- * 3D Physics tilt, interactive search pills, keyboard shortcuts, and performance benchmarks.
+ * LaptopChai Storefront Interactivity
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. Initialize 3D Motion Card Tilt Effect
-    init3DTilt();
-
-    // 2. Initialize Sample Query Pills
+    initMobileNav();
+    initMobileFilterDrawer();
     initQueryPills();
-
-    // 3. Global Keyboard Shortcuts
-    initKeyboardShortcuts();
+    initQuickViewModal();
 });
 
-/**
- * Enhanced 3D Physics card tilt effect for product cards
- */
-function init3DTilt() {
-    const cards = document.querySelectorAll(".card");
-    if (!cards.length) return;
-
-    cards.forEach((card) => {
-        card.addEventListener("mousemove", (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-
-            // Gentle perspective angle calculation (-8 to +8 deg)
-            const rotateX = ((y - centerY) / centerY) * -8;
-            const rotateY = ((x - centerX) / centerX) * 8;
-
-            card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px) scale3d(1.02, 1.02, 1.02)`;
-            card.style.zIndex = "10";
-        });
-
-        card.addEventListener("mouseleave", () => {
-            card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale3d(1, 1, 1)";
-            card.style.zIndex = "1";
-        });
+function initMobileNav() {
+    const toggle = document.getElementById("mobileNavToggle");
+    const links = document.getElementById("primaryNavLinks");
+    if (!toggle || !links) return;
+    toggle.addEventListener("click", () => {
+        const isOpen = links.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
     });
 }
 
-/**
- * Click handler for interactive sample query pills
- */
+function initMobileFilterDrawer() {
+    const btn = document.getElementById("mobileFilterBtn");
+    const sidebar = document.getElementById("catalogFilterSidebar");
+    if (!btn || !sidebar) return;
+    btn.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+}
+
 function initQueryPills() {
     const pills = document.querySelectorAll(".query-pill");
     const searchInput = document.querySelector(".search-input");
-    const searchForm = document.querySelector(".search-container form, form.search-box-form");
-
+    const searchForm = document.querySelector(".search-container form");
     if (!pills.length || !searchInput) return;
 
     pills.forEach((pill) => {
         pill.addEventListener("click", () => {
             const queryText = pill.getAttribute("data-query") || pill.textContent.trim();
             searchInput.value = queryText;
-            searchInput.focus();
-
-            // Visual feedback pulse
-            pill.style.transform = "scale(0.95)";
-            setTimeout(() => {
-                pill.style.transform = "";
-            }, 150);
-
-            // If user double-clicks or prefers instant submission
-            if (searchForm && pill.hasAttribute("data-autosubmit")) {
+            if (searchForm) {
                 searchForm.submit();
+            } else {
+                searchInput.focus();
             }
         });
     });
 }
 
-/**
- * Keyboard shortcuts ('/' to focus search)
- */
-function initKeyboardShortcuts() {
+function getCardData(el) {
+    const card = el.closest(".product-card");
+    if (!card) return null;
+    const d = card.dataset;
+    return {
+        company: d.company || "",
+        product: d.productName || "",
+        type_name: d.type || "",
+        cpu: d.cpu || "",
+        ram: d.ram || "",
+        memory: d.memory || "",
+        gpu: d.gpu || "",
+        inches: d.inches || "",
+        screen_resolution: d.screen || "",
+        opsys: d.opsys || "",
+        weight: d.weight || "",
+        price_euros: Number(d.price || 0),
+    };
+}
+
+function initQuickViewModal() {
+    const modal = document.getElementById("quickViewModal");
+    if (!modal) return;
+
+    const titleEl = document.getElementById("qvTitle");
+    const brandEl = document.getElementById("qvBrand");
+    const priceEl = document.getElementById("qvPrice");
+    const tableBody = document.getElementById("qvTableBody");
+    const brandLink = document.getElementById("qvBrandLink");
+
+    const closeModal = () => modal.classList.remove("open");
+
     document.addEventListener("keydown", (e) => {
-        if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
-            const searchInput = document.querySelector(".search-input");
-            if (searchInput) {
-                e.preventDefault();
-                searchInput.focus();
-                searchInput.select();
-            }
+        if (e.key === "Escape") closeModal();
+    });
+
+    document.addEventListener("click", (e) => {
+        const trigger = e.target.closest(".quick-view-btn");
+        if (trigger) {
+            const p = getCardData(trigger);
+            if (!p) return;
+
+            brandEl.textContent = `${p.company} · ${p.type_name}`;
+            titleEl.textContent = p.product;
+            priceEl.textContent = `€${p.price_euros.toFixed(0)}`;
+            brandLink.href = `/products/?brand=${encodeURIComponent(p.company)}`;
+
+            const rows = [
+                ["Processor", p.cpu],
+                ["Memory (RAM)", p.ram],
+                ["Storage", p.memory],
+                ["Graphics", p.gpu],
+                ["Display", `${p.inches}" ${p.screen_resolution}`],
+                ["Operating System", p.opsys || "—"],
+                ["Weight", p.weight || "—"],
+                ["Category", p.type_name],
+            ];
+            tableBody.innerHTML = rows
+                .map(([label, val]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(String(val))}</td></tr>`)
+                .join("");
+
+            modal.classList.add("open");
+            return;
+        }
+
+        if (e.target.closest(".modal-close") || e.target === modal) {
+            closeModal();
         }
     });
 }
 
+function escapeHtml(str) {
+    return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}

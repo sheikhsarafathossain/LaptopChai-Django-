@@ -2,38 +2,52 @@
 <footer class="footer">
     <div class="container">
         <div class="footer-grid">
-            <div class="footer-info">
-                <div class="logo" style="font-size: 1.2rem;">
-                    <i class="fa-solid fa-laptop-code"></i> Laptop Chai?
-                </div>
-                <p>
-                    Intelligent corporate hardware decision engine. Built with Django, FAISS approximate nearest neighbor indices, SentenceTransformers, and Groq LLM synthesis.
+            <div>
+                <a href="{% url 'home' %}" class="brand-logo" style="font-size: 1.15rem;">
+                    <span class="brand-icon-box" style="width: 28px; height: 28px; font-size: 0.85rem;"><i class="fa-solid fa-laptop"></i></span>
+                    <span>LaptopChai</span>
+                </a>
+                <p class="footer-desc">
+                    Compare laptop specifications and prices across leading brands to find the right fit for work, study, or gaming.
                 </p>
             </div>
-            <div class="footer-links">
-                <h4>Navigation</h4>
+
+            <div class="footer-col">
+                <h4>Categories</h4>
                 <ul>
-                    <li><a href="{% url 'home' %}"><i class="fa-solid fa-angle-right"></i> AI Recommender</a></li>
-                    <li><a href="{% url 'products' %}"><i class="fa-solid fa-angle-right"></i> Product Catalog</a></li>
-                    <li><a href="{% url 'comparison' %}"><i class="fa-solid fa-angle-right"></i> FAISS Benchmark</a></li>
+                    <li><a href="{% url 'products' %}?category=Ultrabook">Ultrabooks</a></li>
+                    <li><a href="{% url 'products' %}?category=Gaming">Gaming Laptops</a></li>
+                    <li><a href="{% url 'products' %}?category=Notebook">Notebooks</a></li>
+                    <li><a href="{% url 'products' %}?category=2+in+1+Convertible">2-in-1 Convertibles</a></li>
+                    <li><a href="{% url 'products' %}?category=Workstation">Workstations</a></li>
                 </ul>
             </div>
-            <div class="footer-links">
-                <h4>Architecture</h4>
+
+            <div class="footer-col">
+                <h4>Brands</h4>
                 <ul>
-                    <li><a href="{% url 'api_health' %}" target="_blank"><i class="fa-solid fa-angle-right"></i> System Health Status</a></li>
-                    <li><a href="{% url 'api_products' %}" target="_blank"><i class="fa-solid fa-angle-right"></i> Catalog API JSON</a></li>
-                    <li><a href="#"><i class="fa-solid fa-angle-right"></i> Vector Cache: In-Memory</a></li>
+                    <li><a href="{% url 'products' %}?brand=Apple">Apple</a></li>
+                    <li><a href="{% url 'products' %}?brand=Lenovo">Lenovo</a></li>
+                    <li><a href="{% url 'products' %}?brand=Dell">Dell</a></li>
+                    <li><a href="{% url 'products' %}?brand=HP">HP</a></li>
+                    <li><a href="{% url 'products' %}?brand=Asus">Asus</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <ul>
+                    <li><a href="{% url 'home' %}">Laptop Search</a></li>
+                    <li><a href="{% url 'products' %}">All Laptops</a></li>
+                    <li><a href="{% url 'products' %}?max_price=500">Under €500</a></li>
+                    <li><a href="{% url 'products' %}?min_price=500&max_price=1000">€500 – €1,000</a></li>
+                    <li><a href="{% url 'products' %}?sort=price_desc">Premium Models</a></li>
                 </ul>
             </div>
         </div>
+
         <div class="footer-bottom">
-            <div>&copy; 2026 Laptop Chai? Inc. All rights reserved. Enterprise edition.</div>
-            <div style="display: flex; gap: 1rem;">
-                <span><i class="fa-solid fa-shield-halved"></i> Zero Hallucination Mode</span>
-                <span><i class="fa-solid fa-bolt"></i> FAISS Sub-millisecond ANN</span>
-            </div>
+            &copy; 2026 LaptopChai. All rights reserved.
         </div>
     </div>
 </footer>
-

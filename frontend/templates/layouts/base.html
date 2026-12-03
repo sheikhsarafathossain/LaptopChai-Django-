@@ -4,43 +4,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Laptop Chai? | Enterprise AI Laptop Recommender{% endblock %}</title>
+    <title>{% block title %}LaptopChai — Laptops &amp; Hardware Store{% endblock %}</title>
 
-    <!-- Meta Tags -->
-    <meta name="description" content="AI-powered intelligent laptop recommender system and FAISS approximate nearest neighbor benchmarking platform.">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="Browse and compare laptops by processor, RAM, graphics, display, and budget.">
+    <meta name="theme-color" content="#081621">
 
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- Corporate CSS Design System & Components -->
     <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
     <link rel="stylesheet" href="{% static 'css/components.css' %}">
-
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Corporate Header / Navbar -->
     {% include "partials/navbar.html" %}
 
-    <!-- Main View Content -->
     <main class="main-content">
+        {% block full_width_top %}{% endblock %}
         <div class="container">
             {% block content %}{% endblock %}
         </div>
     </main>
 
-    <!-- Corporate Footer -->
     {% include "partials/footer.html" %}
 
-    <!-- Interactive Scripts -->
+    <!-- Laptop Specifications Modal -->
+    <div id="quickViewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div>
+                    <div id="qvBrand" class="card-brand" style="margin-bottom: 0.25rem;"></div>
+                    <h3 id="qvTitle" style="font-size: 1.25rem;"></h3>
+                </div>
+                <button type="button" class="modal-close" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--bg-subtle); border-radius: var(--radius-sm);">
+                    <div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Price</span>
+                        <div id="qvPrice" class="card-price" style="font-size: 1.4rem;"></div>
+                    </div>
+                    <a id="qvBrandLink" href="{% url 'products' %}" class="btn btn-primary btn-sm">
+                        More from this brand
+                    </a>
+                </div>
+                <table class="spec-detail-table">
+                    <tbody id="qvTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <script src="{% static 'js/app.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
-

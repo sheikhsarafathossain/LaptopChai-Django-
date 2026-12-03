@@ -1,34 +1,57 @@
 {% extends "layouts/base.html" %}
 {% load static %}
 
-{% block title %}Product Catalog | Laptop Chai?{% endblock %}
+{% block title %}{% if selected_brand %}{{ selected_brand }} {% endif %}{% if selected_category %}{{ selected_category }}{% else %}All Laptops{% endif %} | LaptopChai{% endblock %}
+
+{% block full_width_top %}
+<div class="page-subheader">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'products' %}">Laptops</a>
+            {% if selected_category %}
+                <span>/</span>
+                <span>{{ selected_category }}</span>
+            {% endif %}
+            {% if selected_brand %}
+                <span>/</span>
+                <span>{{ selected_brand }}</span>
+            {% endif %}
+        </nav>
+
+        <h1 style="font-size: 1.65rem;">
+            {% if selected_brand %}{{ selected_brand }} {% endif %}
+            {% if selected_category %}{{ selected_category }}{% else %}All Laptops{% endif %}
+        </h1>
+    </div>
+</div>
+{% endblock %}
 
 {% block content %}
 <div class="catalog-layout">
-    <!-- Faceted Filter Sidebar -->
-    <aside class="filter-sidebar">
-        <div class="filter-title">
-            <h3><i class="fa-solid fa-sliders"></i> Filters</h3>
+    <!-- Left Sidebar Filters -->
+    <aside id="catalogFilterSidebar" class="filter-sidebar" aria-label="Filter Laptops">
+        <div class="filter-header">
+            <h3>Filters</h3>
             {% if selected_brand or selected_category or min_price or max_price or selected_ram or search_query %}
-                <a href="{% url 'products' %}" style="font-size: 0.8rem; color: var(--danger-color);">Reset All</a>
+                <a href="{% url 'products' %}" style="font-size: 0.8rem; font-weight: 600;">Reset</a>
             {% endif %}
         </div>
 
-        <form method="GET" action="{% url 'products' %}">
-            <!-- Search Keyword inside filters -->
+        <form method="GET" action="{% url 'products' %}" id="catalogFilterForm">
             <div class="filter-group">
-                <label for="search-input" class="filter-label">Search Keyword</label>
-                <input 
-                    type="text" 
-                    name="q" 
-                    id="search-input" 
-                    class="filter-input" 
-                    placeholder="e.g. RTX 4060, ThinkPad, i7..." 
+                <label for="search-input" class="filter-label">Search</label>
+                <input
+                    type="text"
+                    name="q"
+                    id="search-input"
+                    class="filter-input"
+                    placeholder="Model, CPU, GPU..."
                     value="{{ search_query|default:'' }}"
                 >
             </div>
 
-            <!-- Brand Filter -->
             <div class="filter-group">
                 <label for="brand-select" class="filter-label">Brand</label>
                 <select name="brand" id="brand-select" class="filter-select">
@@ -39,7 +62,6 @@
                 </select>
             </div>
 
-            <!-- Category / TypeName Filter -->
             <div class="filter-group">
                 <label for="cat-select" class="filter-label">Category</label>
                 <select name="category" id="cat-select" class="filter-select">
@@ -50,80 +72,60 @@
                 </select>
             </div>
 
-            <!-- Minimum RAM -->
             <div class="filter-group">
                 <label for="ram-select" class="filter-label">Minimum RAM</label>
                 <select name="ram" id="ram-select" class="filter-select">
-                    <option value="">Any RAM</option>
-                    <option value="8" {% if selected_ram == "8" %}selected{% endif %}>8 GB or more</option>
-                    <option value="16" {% if selected_ram == "16" %}selected{% endif %}>16 GB or more</option>
-                    <option value="32" {% if selected_ram == "32" %}selected{% endif %}>32 GB or more</option>
-                    <option value="64" {% if selected_ram == "64" %}selected{% endif %}>64 GB or more</option>
+                    <option value="">Any</option>
+                    <option value="8" {% if selected_ram == "8" %}selected{% endif %}>8 GB+</option>
+                    <option value="16" {% if selected_ram == "16" %}selected{% endif %}>16 GB+</option>
+                    <option value="32" {% if selected_ram == "32" %}selected{% endif %}>32 GB+</option>
+                    <option value="64" {% if selected_ram == "64" %}selected{% endif %}>64 GB+</option>
                 </select>
             </div>
 
-            <!-- Min Price -->
             <div class="filter-group">
-                <label for="min_price" class="filter-label">Min Price (€)</label>
-                <input 
-                    type="number" 
-                    name="min_price" 
-                    id="min_price" 
-                    class="filter-input" 
-                    placeholder="0" 
-                    value="{{ min_price|default:'' }}"
-                >
+                <label class="filter-label">Price Range (€)</label>
+                <div class="price-row">
+                    <input type="number" name="min_price" class="filter-input" placeholder="Min" value="{{ min_price|default:'' }}" min="0">
+                    <input type="number" name="max_price" class="filter-input" placeholder="Max" value="{{ max_price|default:'' }}" min="0">
+                </div>
             </div>
 
-            <!-- Max Price -->
-            <div class="filter-group">
-                <label for="max_price" class="filter-label">Max Price (€)</label>
-                <input 
-                    type="number" 
-                    name="max_price" 
-                    id="max_price" 
-                    class="filter-input" 
-                    placeholder="e.g. 2000" 
-                    value="{{ max_price|default:'' }}"
-                >
-            </div>
+            <input type="hidden" name="sort" id="sidebarSortInput" value="{{ sort_by|default:'none' }}">
 
-            <!-- Sort By -->
-            <div class="filter-group">
-                <label for="sort-select" class="filter-label">Sort Order</label>
-                <select name="sort" id="sort-select" class="filter-select">
-                    <option value="none">Default</option>
-                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
-                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
-                    <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Product Name: A - Z</option>
-                    <option value="screen_desc" {% if sort_by == 'screen_desc' %}selected{% endif %}>Screen Size: Largest</option>
-                </select>
-            </div>
-
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
-                    <i class="fa-solid fa-filter"></i> Apply Filters
-                </button>
-                <a href="{% url 'products' %}" class="btn btn-secondary" style="width: 100%; text-align: center;">
-                    Clear
-                </a>
+            <div style="display: flex; flex-direction: column; gap: 0.45rem; margin-top: 1.15rem;">
+                <button type="submit" class="btn btn-orange" style="width: 100%;">Apply Filters</button>
+                <a href="{% url 'products' %}" class="btn btn-secondary" style="width: 100%;">Clear</a>
             </div>
         </form>
     </aside>
 
-    <!-- Catalog Main Results -->
-    <main>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <h2>Enterprise Laptop Catalog</h2>
-                <p style="font-size: 0.95rem; margin-top: 0.25rem;">
-                    Showing <strong>{{ page_obj.start_index|default:0 }} - {{ page_obj.end_index|default:0 }}</strong> of <strong>{{ total_count }}</strong> laptops
-                </p>
+    <!-- Main Product Results -->
+    <section>
+        <div class="catalog-toolbar">
+            <button type="button" id="mobileFilterBtn" class="btn btn-secondary btn-sm mobile-filter-btn">
+                <i class="fa-solid fa-sliders"></i> Filters
+            </button>
+
+            <div style="font-size: 0.875rem; color: var(--text-muted);">
+                Showing <strong>{{ page_obj.start_index|default:0 }}–{{ page_obj.end_index|default:0 }}</strong> of <strong>{{ total_count }}</strong> laptops
             </div>
 
-            <a href="{% url 'home' %}" class="btn btn-secondary" style="font-size: 0.85rem;">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Switch to AI Search
-            </a>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="topSortSelect" style="font-size: 0.825rem; color: var(--text-muted); font-weight: 500;">Sort by:</label>
+                <select
+                    id="topSortSelect"
+                    class="filter-select"
+                    style="width: auto; min-width: 175px;"
+                    onchange="document.getElementById('sidebarSortInput').value=this.value; document.getElementById('catalogFilterForm').submit();"
+                >
+                    <option value="none" {% if sort_by == 'none' %}selected{% endif %}>Default</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+                    <option value="screen_desc" {% if sort_by == 'screen_desc' %}selected{% endif %}>Screen Size: Largest</option>
+                </select>
+            </div>
         </div>
 
         {% if products %}
@@ -133,46 +135,38 @@
                 {% endfor %}
             </div>
 
-            <!-- Pagination Controls -->
             {% if page_obj.has_other_pages %}
-            <nav class="pagination" aria-label="Catalog pages">
+            <nav class="pagination" aria-label="Pages">
                 {% if page_obj.has_previous %}
-                    <a href="?page=1{% if preserved_params %}&{{ preserved_params }}{% endif %}" class="pagination-item" title="First Page">
-                        <i class="fa-solid fa-angles-left"></i>
-                    </a>
-                    <a href="?page={{ page_obj.previous_page_number }}{% if preserved_params %}&{{ preserved_params }}{% endif %}" class="pagination-item" title="Previous Page">
-                        <i class="fa-solid fa-angle-left"></i>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if preserved_params %}&{{ preserved_params }}{% endif %}" class="pagination-item" aria-label="Previous">
+                        <i class="fa-solid fa-chevron-left"></i>
                     </a>
                 {% endif %}
 
-                <span class="pagination-item active">
-                    Page {{ page_obj.number }} of {{ paginator.num_pages }}
-                </span>
+                {% for num in page_range %}
+                    {% if num == paginator.ELLIPSIS %}
+                        <span class="pagination-ellipsis">&hellip;</span>
+                    {% elif num == page_obj.number %}
+                        <span class="pagination-item active" aria-current="page">{{ num }}</span>
+                    {% else %}
+                        <a href="?page={{ num }}{% if preserved_params %}&{{ preserved_params }}{% endif %}" class="pagination-item">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
 
                 {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}{% if preserved_params %}&{{ preserved_params }}{% endif %}" class="pagination-item" title="Next Page">
-                        <i class="fa-solid fa-angle-right"></i>
-                    </a>
-                    <a href="?page={{ paginator.num_pages }}{% if preserved_params %}&{{ preserved_params }}{% endif %}" class="pagination-item" title="Last Page">
-                        <i class="fa-solid fa-angles-right"></i>
+                    <a href="?page={{ page_obj.next_page_number }}{% if preserved_params %}&{{ preserved_params }}{% endif %}" class="pagination-item" aria-label="Next">
+                        <i class="fa-solid fa-chevron-right"></i>
                     </a>
                 {% endif %}
             </nav>
             {% endif %}
-
         {% else %}
-            <div style="text-align: center; padding: 5rem 2rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--glass-border); margin-top: 1rem;">
-                <i class="fa-solid fa-laptop-slash" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
-                <h3>No Laptops Match These Filters</h3>
-                <p style="margin-top: 0.5rem; max-width: 480px; margin-left: auto; margin-right: auto;">
-                    We couldn't find any devices matching your exact brand, RAM, or price criteria. Try resetting one of the parameters.
-                </p>
-                <a href="{% url 'products' %}" class="btn btn-primary" style="margin-top: 1.5rem;">
-                    Reset All Filters
-                </a>
+            <div style="text-align: center; padding: 4rem 2rem; background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+                <h3>No laptops found</h3>
+                <p style="color: var(--text-muted); margin-top: 0.35rem;">Try adjusting your filters or clearing your search.</p>
+                <a href="{% url 'products' %}" class="btn btn-primary" style="margin-top: 1.15rem;">Reset Filters</a>
             </div>
         {% endif %}
-    </main>
+    </section>
 </div>
 {% endblock %}
-
