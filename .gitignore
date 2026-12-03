@@ -48,3 +48,6 @@ fetch_chroma.py
 *.ipynb
 .ipynb_checkpoints/
 
+# Vercel
+.vercel/
+

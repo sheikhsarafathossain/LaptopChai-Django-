@@ -8,7 +8,6 @@ import os
 import pickle
 import threading
 import numpy as np
-import pandas as pd
 from typing import List, Dict, Any, Optional
 
 from .embedding_service import encode_texts
@@ -62,6 +61,8 @@ class VectorStore:
 
     def _build_from_dataset(self):
         """Build metadata and embeddings from merged_laptops.csv."""
+        import pandas as pd
+
         if not os.path.exists(self.dataset_file):
             print(f"[VectorStore] Dataset {self.dataset_file} not found. Attempting auto-ingestion...")
             from .data_cleaner import clean_and_merge_datasets

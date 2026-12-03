@@ -1,0 +1,6 @@
+# Optional dependencies for local dataset ingestion, ChromaDB sync, and local SentenceTransformer
+-r ../requirements.txt
+sentence-transformers>=2.2.2
+torch>=2.0.0
+pandas>=2.0.0
+chromadb>=0.4.0

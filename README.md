@@ -96,10 +96,13 @@ LaptopChai/
 │       ├── css/                          # design-system.css, components.css
 │       └── js/                           # app.js (3D tilt, keyboard shortcuts)
 │
+├── api/
+│   └── index.py                          # Vercel serverless WSGI entrypoint
 ├── Dockerfile                            # Production multi-stage Docker build
 ├── docker-compose.yml                    # Container orchestration
-├── Procfile                              # Render / Heroku / Railway deploy target
-├── render.yaml                           # 1-click cloud deployment blueprint
+├── requirements.txt                      # Root dependencies for Vercel serverless runtime
+├── vercel.json                           # Vercel deployment & rewrite configuration
+├── .vercelignore                         # Excludes dev/test/heavy files from Vercel bundle
 └── README.md                             # Documentation
 ```
 
@@ -154,15 +157,17 @@ The application will be live at `http://localhost:8000` with automated health ch
 
 ---
 
-## ☁️ 1-Click Cloud Hosting (Render / Railway / Fly.io / Heroku)
+## ☁️ Deploying to Vercel (Free Serverless Hosting)
 
-### Deploying to Render
-1. Connect your GitHub repository to [Render](https://render.com).
-2. Choose **Web Service** or use the included `render.yaml` Blueprint.
-3. Set the following build and start commands:
-   - **Build Command**: `pip install -r backend/requirements.txt && python backend/manage.py collectstatic --noinput`
-   - **Start Command**: `gunicorn --chdir backend config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4`
-4. (Optional) Add your `GROQ_API_KEY` under Environment Variables.
+1. Push your repository to GitHub.
+2. Go to [vercel.com](https://vercel.com) -> **Add New...** -> **Project** and import your GitHub repository.
+3. Leave the **Framework Preset** as **Other** (Vercel automatically detects `vercel.json` and `api/index.py`).
+4. Under **Environment Variables**, optionally configure:
+   - `SECRET_KEY`: Any long random string
+   - `DEBUG`: `False`
+   - `GROQ_API_KEY`: *(Optional)* Groq API key for LLM explanations (built-in recommendation fallback works without it)
+   - `HF_TOKEN`: *(Optional)* Hugging Face token for remote `all-MiniLM-L6-v2` embeddings (pure-NumPy centroid fallback works without it)
+5. Click **Deploy**. Your app will be live on a free `.vercel.app` HTTPS URL!
 
 ---
 
