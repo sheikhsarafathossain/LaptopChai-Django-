@@ -110,6 +110,7 @@
 .search-box {
     display: flex;
     align-items: center;
+    gap: 0.5rem;
     background: rgba(15, 23, 42, 0.7);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -127,16 +128,20 @@
 .search-icon {
     color: var(--text-muted);
     font-size: 1.15rem;
-    margin-right: 0.85rem;
+    margin-right: 0.35rem;
+    flex-shrink: 0;
 }
 
 .search-input {
     flex: 1;
+    min-width: 0;
     background: transparent;
     border: none;
     color: var(--text-primary);
     font-size: 1.05rem;
     font-family: inherit;
+    padding-right: 0.5rem;
+    text-overflow: ellipsis;
     outline: none;
 }
 
@@ -147,6 +152,8 @@
 .search-box button {
     border-radius: var(--radius-sm);
     padding: 0.85rem 1.6rem;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 /* Prompt Pills */
